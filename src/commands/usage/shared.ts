@@ -42,7 +42,7 @@ export const usageFilterOptions: UsageOption[] = [
   {
     flags: '--types <types>',
     description:
-      'Comma-separated usage types to count: appCompute, appStorage, appBuild, appBandwidth, staticSiteBuild, staticSiteBandwidth, db, objectStorage, loadBalancer, loadBalancerBandwidth (default: all)',
+      'Comma-separated usage types to count: appCompute, appStorage, appBuild, appBandwidth, staticSiteBuild, staticSiteBandwidth, db, objectStorage, loadBalancerRequests (default: all)',
   },
 ];
 
