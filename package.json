@@ -1,6 +1,6 @@
 {
   "name": "@sevalla/cli",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Official CLI for the Sevalla cloud platform",
   "type": "module",
   "bin": {

@@ -1,3 +1,10 @@
+## [2.5.1](https://github.com/sevalla/cli/compare/v2.5.0...v2.5.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* update the usage types in the usage --types help ([#22](https://github.com/sevalla/cli/issues/22)) ([60adf94](https://github.com/sevalla/cli/commit/60adf949592d7a5249d4f57fc4e38c2e5c13011f))
+
 # [2.5.0](https://github.com/sevalla/cli/compare/v2.4.0...v2.5.0) (2026-11-27)
 
 
