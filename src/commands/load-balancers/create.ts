@@ -11,7 +11,7 @@ export const loadBalancersCreateCommand = makeCreateCommand({
   displayFields: (item: Record<string, unknown>) => ({
     ID: item['id'],
     Name: item['display_name'],
-    Status: item['status'],
+    Type: item['type'],
   }),
   apiCall: (client, opts) => {
     const body: Record<string, unknown> = {

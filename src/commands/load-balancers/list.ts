@@ -6,7 +6,7 @@ export const loadBalancersListCommand = makeListCommand({
   columns: [
     { header: 'ID', key: 'id' },
     { header: 'Name', key: 'display_name' },
-    { header: 'Status', key: 'status' },
+    { header: 'Type', key: 'type' },
   ],
   apiCall: (client) => client.get('/load-balancers'),
 });

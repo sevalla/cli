@@ -1,6 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateId, validateStringInput, validatePath, ValidationError } from '../../../src/helpers/validate.ts';
+import {
+  validateId,
+  validateStringInput,
+  validatePath,
+  parseNumber,
+  ValidationError,
+} from '../../../src/helpers/validate.ts';
+import { SevallaApiError, formatIssue } from '../../../src/errors/api-error.ts';
+import { SevallaCliError } from '../../../src/errors/cli-error.ts';
 
 describe('validateId', () => {
   it('should accept a valid ID', () => {
@@ -62,5 +70,37 @@ describe('validatePath', () => {
 
   it('should reject path traversal', () => {
     assert.throws(() => validatePath('/applications/../etc/passwd'), ValidationError);
+  });
+});
+
+describe('parseNumber', () => {
+  it('should parse numbers, including 0 and negatives', () => {
+    assert.equal(parseNumber('0', '--weight'), 0);
+    assert.equal(parseNumber('-12.5', '--longitude'), -12.5);
+  });
+
+  it('should reject empty and non-numeric values', () => {
+    for (const value of ['', '  ', 'abc', 'NaN', 'Infinity', undefined]) {
+      assert.throws(() => parseNumber(value, '--weight'), SevallaCliError);
+    }
+  });
+});
+
+describe('API validation issues', () => {
+  it('should name the field of each issue', () => {
+    assert.equal(
+      formatIssue({ instancePath: '/failover/rules/0/window_s', message: 'Invalid input' }),
+      'failover.rules.0.window_s: Invalid input',
+    );
+    assert.equal(formatIssue({ instancePath: '', message: 'Send at least one field' }), 'Send at least one field');
+  });
+
+  it('should include the issues in JSON output', () => {
+    const error = new SevallaApiError(400, "Request doesn't match the schema", {
+      issues: [{ instancePath: '/limit', message: 'Too big' }],
+    });
+    assert.deepEqual(error.toJSON(), {
+      error: { status: 400, message: "Request doesn't match the schema", issues: ['limit: Too big'] },
+    });
   });
 });

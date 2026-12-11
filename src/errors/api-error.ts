@@ -1,7 +1,18 @@
+export interface ApiErrorIssue {
+  instancePath?: string;
+  message?: string;
+}
+
 export interface ApiErrorData {
   code?: string;
   message?: string;
+  issues?: ApiErrorIssue[];
 }
+
+export const formatIssue = ({ instancePath, message }: ApiErrorIssue): string =>
+  instancePath
+    ? `${instancePath.slice(1).replaceAll('/', '.')}: ${message ?? 'invalid'}`
+    : (message ?? 'invalid');
 
 export class SevallaApiError extends Error {
   public readonly status: number;
@@ -21,6 +32,7 @@ export class SevallaApiError extends Error {
         message: this.message,
         ...(this.data?.code ? { code: this.data.code } : {}),
         ...(this.data?.message ? { detail: this.data.message } : {}),
+        ...(this.data?.issues?.length ? { issues: this.data.issues.map(formatIssue) } : {}),
       },
     };
   }
