@@ -1,3 +1,10 @@
+# [2.6.0](https://github.com/sevalla/cli/compare/v2.5.1...v2.6.0) (2026-12-11)
+
+
+### Features
+
+* load balancer failover, destination health and destination get/update ([#23](https://github.com/sevalla/cli/issues/23)) ([b9d47e9](https://github.com/sevalla/cli/commit/b9d47e9fb9d1490a805a6478e833bd5a0ae355e3))
+
 ## [2.5.1](https://github.com/sevalla/cli/compare/v2.5.0...v2.5.1) (2026-12-11)
 
 
