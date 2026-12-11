@@ -377,6 +377,9 @@ sevalla load-balancers list
 sevalla load-balancers get <id>
 sevalla load-balancers create --name storefront-lb
 sevalla load-balancers update <id> --display-name "Storefront LB"
+sevalla load-balancers update <id> --failover '{"enabled":true,"rules":[{"mode":"ENFORCE","metric":"STATUS_SHARE","match":["unreachable","503"],"above_pct":50,"window_s":60}]}'
+sevalla load-balancers health --lb-id <id>
+sevalla load-balancers health-events --lb-id <id> [--destination-id <destination-id>]
 sevalla load-balancers delete <id>
 ```
 
@@ -384,7 +387,9 @@ sevalla load-balancers delete <id>
 
 ```sh
 sevalla load-balancers destinations list --lb-id <id>
-sevalla load-balancers destinations create <lb-id> --service-type APP --service-id <app-id>
+sevalla load-balancers destinations get <lb-id> <destination-id>
+sevalla load-balancers destinations create <lb-id> --service-type APP --service-id <app-id> [--backup true]
+sevalla load-balancers destinations update <lb-id> <destination-id> --weight 50 --backup false
 sevalla load-balancers destinations toggle <lb-id> <destination-id>
 sevalla load-balancers destinations delete <lb-id> <destination-id>
 ```

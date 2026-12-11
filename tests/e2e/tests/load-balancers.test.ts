@@ -136,8 +136,44 @@ describe(RESOURCE, () => {
     const destination = res.json<{ id: string }>()
     assert.ok(destination.id)
 
+    const updRes = await sevalla([
+      RESOURCE, 'destinations', 'update', createdId, destination.id,
+      '--backup', 'true',
+      '--weight', '20',
+    ])
+    assert.equal(updRes.exitCode, 0, `destinations update failed: ${updRes.stderr}`)
+
+    const getRes = await sevalla([RESOURCE, 'destinations', 'get', createdId, destination.id])
+    assert.equal(getRes.exitCode, 0, `destinations get failed: ${getRes.stderr}`)
+    const updated = getRes.json<{ is_backup: boolean; weight: number; url: string }>()
+    assert.equal(updated.is_backup, true)
+    assert.equal(updated.weight, 20)
+    assert.equal(updated.url, 'https://example.com')
+
     const delRes = await sevalla([RESOURCE, 'destinations', 'delete', createdId, destination.id, '--confirm'])
     assert.equal(delRes.exitCode, 0, `destinations delete failed: ${delRes.stderr}`)
+  })
+
+  // ---------------------------------------------------------------------------
+  // Failover
+  // ---------------------------------------------------------------------------
+  it('should save failover rules, show the health and list health events', async () => {
+    assert.ok(createdId, 'No LB was created')
+    const failover = {
+      enabled: false,
+      rules: [{ mode: 'OBSERVE', metric: 'STATUS_SHARE', match: ['unreachable'], above_pct: 90, window_s: 60 }],
+    }
+    const updRes = await sevalla([RESOURCE, 'update', createdId, '--failover', JSON.stringify(failover)])
+    assert.equal(updRes.exitCode, 0, `update --failover failed: ${updRes.stderr}`)
+    assert.equal(updRes.json<{ failover: { enabled: boolean } }>().failover.enabled, false)
+
+    const healthRes = await sevalla([RESOURCE, 'health', '--lb-id', createdId])
+    assert.equal(healthRes.exitCode, 0, `health failed: ${healthRes.stderr}`)
+    assert.deepEqual(healthRes.json<unknown[]>(), [])
+
+    const eventsRes = await sevalla([RESOURCE, 'health-events', '--lb-id', createdId])
+    assert.equal(eventsRes.exitCode, 0, `health-events failed: ${eventsRes.stderr}`)
+    assert.ok(Array.isArray(eventsRes.json<unknown[]>()))
   })
 
   // ---------------------------------------------------------------------------

@@ -42,6 +42,14 @@ export function validatePath(path: string): string {
   return path;
 }
 
+export function parseNumber(value: unknown, flag: string): number {
+  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN;
+  if (!Number.isFinite(number)) {
+    throw new SevallaCliError(`${flag} must be a number.`);
+  }
+  return number;
+}
+
 export function parseBool(value: unknown, flag: string): boolean {
   if (value !== 'true' && value !== 'false') {
     throw new SevallaCliError(`${flag} must be true or false.`);

@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { SevallaApiError } from './api-error.ts';
+import { SevallaApiError, formatIssue } from './api-error.ts';
 import { SevallaCliError } from './cli-error.ts';
 
 export function handleError(error: unknown, json: boolean): never {
@@ -13,6 +13,9 @@ export function handleError(error: unknown, json: boolean): never {
       }
       if (error.data?.message) {
         console.error(chalk.dim(error.data.message));
+      }
+      for (const issue of error.data?.issues ?? []) {
+        console.error(chalk.dim(`  ${formatIssue(issue)}`));
       }
     }
     process.exit(1);

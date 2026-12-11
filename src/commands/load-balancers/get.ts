@@ -1,4 +1,5 @@
 import { makeGetCommand } from '../../helpers/command-factory.ts';
+import { describeFailover } from './update.ts';
 
 export const loadBalancersGetCommand = makeGetCommand({
   name: 'get',
@@ -6,8 +7,8 @@ export const loadBalancersGetCommand = makeGetCommand({
   displayFields: (item: Record<string, unknown>) => ({
     ID: item['id'],
     Name: item['display_name'] ?? item['name'],
-    Status: item['status'],
-    Algorithm: item['algorithm'],
+    Type: item['type'],
+    Failover: describeFailover(item['failover']),
     'Created At': item['created_at'],
   }),
   apiCall: (client, id) => client.get(`/load-balancers/${id}`),
