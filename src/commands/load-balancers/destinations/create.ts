@@ -1,4 +1,5 @@
 import { makeActionCommand } from '../../../helpers/command-factory.ts';
+import { parseBool } from '../../../helpers/validate.ts';
 
 export const destinationsCreateCommand = makeActionCommand({
   name: 'create',
@@ -15,6 +16,11 @@ export const destinationsCreateCommand = makeActionCommand({
     { flags: '--weight <weight>', description: 'Traffic weight for weighted routing' },
     { flags: '--latitude <lat>', description: 'Latitude for GEO routing' },
     { flags: '--longitude <lng>', description: 'Longitude for GEO routing' },
+    {
+      flags: '--backup <bool>',
+      description:
+        'Add as a backup that only gets traffic when no primary can take it (true/false)',
+    },
   ],
   apiCall: (client, id, opts) => {
     const body: Record<string, unknown> = { service_type: opts['serviceType'] };
@@ -23,6 +29,7 @@ export const destinationsCreateCommand = makeActionCommand({
     if (opts['weight'] !== undefined) body['weight'] = Number(opts['weight']);
     if (opts['latitude'] !== undefined) body['latitude'] = Number(opts['latitude']);
     if (opts['longitude'] !== undefined) body['longitude'] = Number(opts['longitude']);
+    if (opts['backup'] !== undefined) body['is_backup'] = parseBool(opts['backup'], '--backup');
     return client.post(`/load-balancers/${id}/destinations`, body);
   },
   successMessage: 'Destination created.',
